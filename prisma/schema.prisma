@@ -38,6 +38,7 @@ model User {
   // Casas a las que tiene acceso un inversor
   investments HouseInvestor[]
   expenses    Expense[]
+  itemChecks  HouseItem[]
 }
 
 model House {
@@ -81,6 +82,7 @@ model House {
   expenses  Expense[]
   recurring RecurringExpense[]
   bookings  Booking[]
+  items     HouseItem[]
 }
 
 model HousePhoto {
@@ -232,4 +234,34 @@ model HouseInvestor {
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([houseId, userId])
+}
+
+// ---- Inventario: productos que cada casa debe tener (cubiertos, toallas, etc.) ----
+
+model Product {
+  id         String   @id @default(cuid())
+  name       String   @unique
+  category   String // Cocina, Baño, Blancos, Limpieza, Exterior, Otro…
+  unit       String   @default("unidades")
+  defaultQty Int      @default(0) // cantidad estándar por casa
+  notes      String?
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  items HouseItem[]
+}
+
+model HouseItem {
+  houseId     String
+  productId   String
+  expected    Int? // si es null se usa la cantidad estándar del producto
+  current     Int? // null = todavía no se contó
+  checkedAt   DateTime?
+  checkedById String?
+
+  house     House   @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  checkedBy User?   @relation(fields: [checkedById], references: [id], onDelete: SetNull)
+
+  @@id([houseId, productId])
 }
