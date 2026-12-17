@@ -1,0 +1,83 @@
+// Esquema de datos de la plataforma Solanas.
+// Etapa 1: usuarios, roles y casas. Gastos, reservas y portales llegan en etapas siguientes.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN        // Administrador: acceso total
+  GASTOS       // Gestión de gastos: carga y revisión de gastos y facturas
+  OPERACIONES  // Calendario, check-in/out, limpieza, mantenimiento (sin finanzas)
+  INVERSOR     // Solo lectura de sus casas
+  HUESPED      // Su reserva y la info de la casa
+}
+
+enum HouseStatus {
+  EN_CONSTRUCCION
+  EN_ALQUILER
+  INACTIVA
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role
+  active       Boolean  @default(true)
+  phone        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Casas a las que tiene acceso un inversor
+  investments HouseInvestor[]
+}
+
+model House {
+  id          String      @id @default(cuid())
+  name        String
+  slug        String      @unique // URL pública de la casa: /casas/[slug]
+  status      HouseStatus @default(EN_CONSTRUCCION)
+  lot         String? // Lote / unidad dentro del complejo
+  address     String?
+  bedrooms    Int?
+  bathrooms   Int?
+  maxGuests   Int?
+  description String?
+
+  // Información para huéspedes
+  checkInTime  String? // ej. "15:00"
+  checkOutTime String? // ej. "11:00"
+  wifiName     String?
+  wifiPassword String?
+  houseRules   String?
+  arrivalInfo  String?
+  whatsapp     String?
+
+  // Calendarios externos (iCal)
+  airbnbIcalUrl  String?
+  bookingIcalUrl String?
+
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  investors HouseInvestor[]
+}
+
+model HouseInvestor {
+  houseId String
+  userId  String
+  share   Decimal? @db.Decimal(5, 2) // % de participación (opcional)
+
+  house House @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([houseId, userId])
+}
