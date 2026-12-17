@@ -32,6 +32,7 @@ export default async function GastosPage({
     Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 1),
   );
   const casa = typeof sp.casa === "string" ? sp.casa : "";
+  const proveedor = typeof sp.proveedor === "string" ? sp.proveedor : "";
   const categoria = CATEGORIES.find((c) => c === sp.categoria);
   const estado: ExpenseStatus | undefined =
     sp.estado === "PENDIENTE" || sp.estado === "PAGADO" ? sp.estado : undefined;
@@ -41,11 +42,18 @@ export default async function GastosPage({
     orderBy: { name: "asc" },
     select: { id: true, name: true },
   });
+  const suppliers = canWrite
+    ? await db.supplier.findMany({
+        orderBy: { name: "asc" },
+        select: { id: true, name: true },
+      })
+    : [];
 
   const where: Prisma.ExpenseWhereInput = {
     issueDate: { gte: from, lt: to },
     ...(casa === "comun" ? { houseId: null } : casa ? { houseId: casa } : {}),
     ...(categoria ? { category: categoria } : {}),
+    ...(proveedor ? { supplierId: proveedor } : {}),
     ...(estado ? { status: estado } : {}),
     ...(Object.keys(hw).length ? { house: hw } : {}),
   };
@@ -178,7 +186,7 @@ export default async function GastosPage({
         </Card>
       )}
 
-      <form className="mb-4 grid gap-3 sm:grid-cols-5">
+      <form className="mb-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Select name="mes" defaultValue={mes} aria-label="Mes">
           {months.map((m) => (
             <option key={m.value} value={m.value}>
@@ -209,6 +217,20 @@ export default async function GastosPage({
             </option>
           ))}
         </Select>
+        {canWrite && (
+          <Select
+            name="proveedor"
+            defaultValue={proveedor}
+            aria-label="Proveedor"
+          >
+            <option value="">Todos los proveedores</option>
+            {suppliers.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </Select>
+        )}
         <Select name="estado" defaultValue={estado ?? ""} aria-label="Estado">
           <option value="">Todos los estados</option>
           <option value="PENDIENTE">Pendientes</option>

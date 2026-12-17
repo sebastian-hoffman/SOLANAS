@@ -4,15 +4,18 @@ import { useActionState } from "react";
 import type { RecurringState } from "../actions";
 import { Button, Field, FormMessage, Input, Select } from "@/components/ui";
 import { CATEGORY_LABELS, SUBCATEGORY_SUGGESTIONS } from "@/lib/expenses";
+import { SupplierInput, type SupplierChoice } from "@/components/supplier-input";
 
 export function RecurringForm({
   action,
   initial,
   houses,
+  suppliers,
 }: {
   action: (prev: RecurringState, fd: FormData) => Promise<RecurringState>;
   initial: Record<string, string>;
   houses: { id: string; name: string }[];
+  suppliers: SupplierChoice[];
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   return (
@@ -45,7 +48,7 @@ export function RecurringForm({
         </datalist>
       </Field>
       <Field label="Proveedor" htmlFor="r-prov">
-        <Input id="r-prov" name="provider" defaultValue={initial.provider} />
+        <SupplierInput id="r-prov" suppliers={suppliers} defaultValue={initial.provider} />
       </Field>
       <Field label="Descripción" htmlFor="r-desc" className="sm:col-span-2">
         <Input id="r-desc" name="description" defaultValue={initial.description} required />

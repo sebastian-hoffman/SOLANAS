@@ -10,6 +10,7 @@ import { getRate, saveManualRate, toUsd } from "@/lib/money";
 import { extractInvoice, invoiceAiEnabled } from "@/lib/invoice-ai";
 import { deleteFile, INVOICE_TYPES, MAX_UPLOAD_BYTES, newKey, putFile } from "@/lib/storage";
 import { CATEGORIES } from "@/lib/expenses";
+import { findSupplier, resolveSupplier } from "@/lib/suppliers";
 import type { Currency, ExpenseCategory } from "@/generated/prisma/enums";
 
 export type AnalyzeResult = {
@@ -43,10 +44,15 @@ export async function analyzeInvoice(formData: FormData): Promise<AnalyzeResult>
     return { ...base, aiUsed: false };
   }
   try {
-    const houses = await db.house.findMany({ select: { id: true, name: true, lot: true, address: true } });
-    const x = await extractInvoice(buffer, file.type, houses);
+    const [houses, suppliers] = await Promise.all([
+      db.house.findMany({ select: { id: true, name: true, lot: true, address: true } }),
+      db.supplier.findMany({ where: { active: true }, select: { name: true, taxId: true }, orderBy: { name: "asc" } }),
+    ]);
+    const x = await extractInvoice(buffer, file.type, houses, suppliers);
+    const known = await findSupplier(x.provider, x.providerTaxId);
     const values: Record<string, string> = {
-      provider: x.provider ?? "",
+      provider: known?.name ?? x.provider ?? "",
+      providerTaxId: x.providerTaxId ?? "",
       description: x.description ?? "",
       category: x.category,
       subcategory: x.subcategory ?? "",
@@ -131,6 +137,7 @@ const expenseSchema = z.object({
   invoiceName: text,
   extracted: text,
   recurringId: text,
+  providerTaxId: text,
   makeRecurring: z.string(),
   frequencyMonths: z.string(),
 });
@@ -165,11 +172,19 @@ export async function saveExpense(id: string | null, _prev: ExpenseFormState, fo
     extracted = undefined;
   }
 
+  const supplier = await resolveSupplier(d.provider, {
+    taxId: d.providerTaxId,
+    category: d.category,
+    subcategory: d.subcategory,
+    currency: d.currency as Currency,
+  });
+
   const data = {
     houseId: d.houseId,
     category: d.category,
     subcategory: d.subcategory,
-    provider: d.provider,
+    provider: supplier?.name ?? null,
+    supplierId: supplier?.id ?? null,
     description: d.description,
     amount: d.amount,
     currency: d.currency as Currency,
@@ -185,6 +200,7 @@ export async function saveExpense(id: string | null, _prev: ExpenseFormState, fo
     ...(extracted ? { extracted } : {}),
   };
 
+  revalidatePath("/panel/proveedores");
   if (id) {
     await db.expense.update({ where: { id }, data });
     revalidatePath("/panel/gastos");
@@ -201,7 +217,8 @@ export async function saveExpense(id: string | null, _prev: ExpenseFormState, fo
         houseId: d.houseId,
         category: d.category,
         subcategory: d.subcategory,
-        provider: d.provider,
+        provider: supplier?.name ?? null,
+        supplierId: supplier?.id ?? null,
         description: d.description,
         estimatedAmount: d.amount,
         currency: d.currency as Currency,
@@ -267,11 +284,17 @@ export async function saveRecurring(id: string | null, _prev: RecurringState, fo
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Datos inválidos" };
   const d = parsed.data;
   const est = d.estimatedAmount ? Number(d.estimatedAmount.replace(",", ".")) : null;
+  const supplier = await resolveSupplier(d.provider, {
+    category: d.category,
+    subcategory: d.subcategory,
+    currency: d.currency as Currency,
+  });
   const data = {
     houseId: d.houseId,
     category: d.category,
     subcategory: d.subcategory,
-    provider: d.provider,
+    provider: supplier?.name ?? null,
+    supplierId: supplier?.id ?? null,
     description: d.description,
     estimatedAmount: est != null && Number.isFinite(est) ? est : null,
     currency: d.currency as Currency,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { supplierOptions } from "@/lib/suppliers";
 import { formatDay, toDayString } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { CATEGORY_LABELS } from "@/lib/expenses";
@@ -40,6 +41,7 @@ export default async function RecurrentesPage({ searchParams }: PageProps<"/pane
           key={editing?.id ?? "nuevo"}
           action={saveRecurring.bind(null, editing?.id ?? null)}
           houses={houses}
+        suppliers={await supplierOptions()}
           initial={
             editing
               ? {

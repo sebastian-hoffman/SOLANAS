@@ -8,7 +8,11 @@ export function invoiceAiEnabled() {
 }
 
 const ExtractedInvoice = z.object({
-  provider: z.string().nullable().describe("Empresa o persona que emite la factura, ej. UTE, OSE, Antel"),
+  provider: z
+    .string()
+    .nullable()
+    .describe("Empresa o persona que emite la factura, ej. UTE, OSE, Antel. Si es un proveedor de la lista, usá exactamente ese nombre"),
+  providerTaxId: z.string().nullable().describe("RUT (Uruguay) o CUIT (Argentina) del emisor, tal como aparece"),
   description: z.string().describe("Concepto breve del gasto, en español"),
   category: z.enum(["SERVICIO", "MANTENIMIENTO", "LIMPIEZA", "IMPUESTO", "EQUIPAMIENTO", "OTRO"]),
   subcategory: z.string().nullable().describe("Tipo concreto: Luz, Agua, Internet, Jardinería, Plomería, etc."),
@@ -28,12 +32,14 @@ Extraé los datos pedidos. Las facturas suelen estar en pesos uruguayos (UYU, "$
 En Uruguay las fechas se escriben día/mes/año: convertilas a YYYY-MM-DD.
 Los importes usan punto para miles y coma para decimales ("3.840,50" = 3840.50).
 Usá el total final a pagar. Si un dato no aparece o no se lee con seguridad, devolvé null y explicalo en notes.
+Si el emisor coincide con un proveedor de la lista dada (por RUT o por nombre, aunque esté escrito distinto), devolvé en provider el nombre exacto de la lista.
 Para houseId, elegí solo de la lista de casas dada, comparando nombre, lote, dirección o número de cliente/servicio; si hay dudas, null.`;
 
 export async function extractInvoice(
   file: Buffer,
   contentType: string,
   houses: { id: string; name: string; lot: string | null; address: string | null }[],
+  suppliers: { name: string; taxId: string | null }[] = [],
 ): Promise<ExtractedInvoice> {
   const client = new Anthropic();
   const data = file.toString("base64");
@@ -65,7 +71,9 @@ export async function extractInvoice(
             type: "text",
             text: `Casas del complejo:\n${houses
               .map((h) => `- id=${h.id} · ${h.name}${h.lot ? ` · lote ${h.lot}` : ""}${h.address ? ` · ${h.address}` : ""}`)
-              .join("\n") || "(sin casas cargadas)"}\n\nExtraé los datos de esta factura.`,
+              .join("\n") || "(sin casas cargadas)"}\n\nProveedores registrados:\n${
+              suppliers.map((p) => `- ${p.name}${p.taxId ? ` · RUT ${p.taxId}` : ""}`).join("\n") || "(ninguno)"
+            }\n\nExtraé los datos de esta factura.`,
           },
         ],
       },

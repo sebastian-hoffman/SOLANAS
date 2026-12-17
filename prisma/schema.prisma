@@ -141,17 +141,20 @@ model Expense {
   extracted          Json? // datos leídos automáticamente de la factura
 
   recurringId String?
+  supplierId  String?
   createdById String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   house     House?            @relation(fields: [houseId], references: [id], onDelete: SetNull)
   recurring RecurringExpense? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+  supplier  Supplier?         @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   createdBy User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([issueDate])
   @@index([houseId, issueDate])
   @@index([status, dueDate])
+  @@index([supplierId, issueDate])
 }
 
 // Gasto que se repite (servicios mensuales, jardinería, impuestos…) para prever vencimientos.
@@ -168,12 +171,35 @@ model RecurringExpense {
   nextDueDate     DateTime        @db.Date
   reminderDays    Int             @default(3)
   active          Boolean         @default(true)
+  supplierId      String?
   createdAt       DateTime        @default(now())
 
   house    House?    @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  supplier Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   expenses Expense[]
 
   @@index([active, nextDueDate])
+}
+
+/// Proveedores: empresas o personas a las que se les paga (UTE, OSE, jardinero…).
+model Supplier {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  taxId       String?          @unique // RUT / CUIT / CI
+  category    ExpenseCategory? // categoría por defecto al cargar un gasto
+  subcategory String? // tipo por defecto (Luz, Jardinería…)
+  currency    Currency? // moneda habitual
+  contactName String?
+  phone       String?
+  email       String?
+  paymentInfo String? // cuenta bancaria, número de cliente, medio de pago
+  notes       String?
+  active      Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  expenses  Expense[]
+  recurring RecurringExpense[]
 }
 
 model ExchangeRate {
