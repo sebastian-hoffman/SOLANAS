@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requirePermission } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { supplierOptions } from "@/lib/suppliers";
 import { toDayString, today } from "@/lib/dates";
 import { invoiceAiEnabled } from "@/lib/invoice-ai";
 import { PageHeader } from "@/components/ui";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Cargar gasto" };
 
 export default async function NuevoGastoPage({ searchParams }: PageProps<"/panel/gastos/nuevo">) {
   await requirePermission("expenses:write");
-  const { recurrente, casa } = await searchParams;
+  const { recurrente, casa, proveedor } = await searchParams;
   const houses = await db.house.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
 
   let initial: Record<string, string> = {
@@ -21,6 +22,18 @@ export default async function NuevoGastoPage({ searchParams }: PageProps<"/panel
     status: "PENDIENTE",
     houseId: typeof casa === "string" ? casa : "",
   };
+  if (typeof proveedor === "string") {
+    const p = await db.supplier.findUnique({ where: { id: proveedor } });
+    if (p) {
+      initial = {
+        ...initial,
+        provider: p.name,
+        ...(p.category ? { category: p.category } : {}),
+        ...(p.subcategory ? { subcategory: p.subcategory } : {}),
+        ...(p.currency ? { currency: p.currency } : {}),
+      };
+    }
+  }
   if (typeof recurrente === "string") {
     const r = await db.recurringExpense.findUnique({ where: { id: recurrente } });
     if (r) {
@@ -47,6 +60,7 @@ export default async function NuevoGastoPage({ searchParams }: PageProps<"/panel
         analyze={analyzeInvoice}
         initial={initial}
         houses={houses}
+        suppliers={await supplierOptions()}
         isNew
         aiEnabled={invoiceAiEnabled()}
       />

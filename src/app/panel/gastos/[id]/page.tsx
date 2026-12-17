@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { houseWhere, requirePermission } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { supplierOptions } from "@/lib/suppliers";
 import { can } from "@/lib/roles";
 import { formatDay, toDayString } from "@/lib/dates";
 import { formatMoney, formatUsd } from "@/lib/money";
@@ -67,6 +68,7 @@ export default async function GastoPage({ params, searchParams }: PageProps<"/pa
             invoiceName: e.invoiceName ?? "",
           }}
           houses={await db.house.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } })}
+          suppliers={await supplierOptions()}
           isNew={false}
           aiEnabled={invoiceAiEnabled()}
           invoiceUrl={invoiceUrl}

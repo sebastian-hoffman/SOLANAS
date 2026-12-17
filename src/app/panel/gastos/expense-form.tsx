@@ -4,6 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import type { AnalyzeResult, ExpenseFormState } from "./actions";
 import { Button, Field, FormMessage, Input, Select } from "@/components/ui";
 import { CATEGORY_LABELS, SUBCATEGORY_SUGGESTIONS } from "@/lib/expenses";
+import { SupplierInput, type SupplierChoice } from "@/components/supplier-input";
 
 type Action = (prev: ExpenseFormState, formData: FormData) => Promise<ExpenseFormState>;
 
@@ -12,6 +13,7 @@ export function ExpenseForm({
   analyze,
   initial,
   houses,
+  suppliers,
   isNew,
   aiEnabled,
   invoiceUrl,
@@ -20,6 +22,7 @@ export function ExpenseForm({
   analyze?: (fd: FormData) => Promise<AnalyzeResult>;
   initial: Record<string, string>;
   houses: { id: string; name: string }[];
+  suppliers: SupplierChoice[];
   isNew: boolean;
   aiEnabled: boolean;
   invoiceUrl?: string | null;
@@ -93,6 +96,7 @@ export function ExpenseForm({
         <input type="hidden" name="invoiceName" value={analysis?.invoiceName ?? values.invoiceName ?? ""} />
         <input type="hidden" name="extracted" value={analysis?.values ? JSON.stringify({ ...analysis.values, notes: analysis.notes }) : ""} />
         <input type="hidden" name="recurringId" value={values.recurringId ?? ""} />
+        <input type="hidden" name="providerTaxId" value={values.providerTaxId ?? ""} />
 
         <div className="grid gap-4 rounded-lg border border-stone-200 bg-white p-5 sm:grid-cols-2">
           <Field label="Casa" htmlFor="houseId" error={errors.houseId}>
@@ -123,7 +127,7 @@ export function ExpenseForm({
             </datalist>
           </Field>
           <Field label="Proveedor" htmlFor="provider" error={errors.provider}>
-            <Input id="provider" name="provider" defaultValue={values.provider} placeholder="UTE, OSE, Antel…" />
+            <SupplierInput id="provider" suppliers={suppliers} defaultValue={values.provider} />
           </Field>
           <Field label="Descripción" htmlFor="description" error={errors.description} className="sm:col-span-2">
             <Input id="description" name="description" defaultValue={values.description} required />
