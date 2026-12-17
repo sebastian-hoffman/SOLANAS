@@ -19,7 +19,9 @@ export type Permission =
   | "expenses:write"
   | "calendar:read"
   | "calendar:write"
-  | "dashboard:read";
+  | "dashboard:read"
+  | "inventory:read"
+  | "inventory:write";
 
 const PERMISSIONS: Record<Role, Permission[]> = {
   ADMIN: [
@@ -31,9 +33,11 @@ const PERMISSIONS: Record<Role, Permission[]> = {
     "calendar:read",
     "calendar:write",
     "dashboard:read",
+    "inventory:read",
+    "inventory:write",
   ],
-  GASTOS: ["houses:read", "expenses:read", "expenses:write", "dashboard:read"],
-  OPERACIONES: ["houses:read", "calendar:read", "calendar:write"],
+  GASTOS: ["houses:read", "expenses:read", "expenses:write", "dashboard:read", "inventory:read"],
+  OPERACIONES: ["houses:read", "calendar:read", "calendar:write", "inventory:read", "inventory:write"],
   INVERSOR: ["houses:read", "expenses:read", "calendar:read", "dashboard:read"],
   HUESPED: [],
 };

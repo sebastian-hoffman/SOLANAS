@@ -13,6 +13,8 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
     items.push({ href: "/panel/gastos", label: "Gastos" });
   if (can(user.role, "calendar:read"))
     items.push({ href: "/panel/calendario", label: "Calendario" });
+  if (can(user.role, "inventory:read"))
+    items.push({ href: "/panel/inventario", label: "Inventario" });
   if (can(user.role, "dashboard:read"))
     items.push({ href: "/panel/dashboard", label: "Dashboard" });
   if (can(user.role, "users:manage"))

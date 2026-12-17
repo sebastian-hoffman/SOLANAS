@@ -233,6 +233,7 @@ export async function markPaid(id: string) {
   await requirePermission("expenses:write");
   await db.expense.update({ where: { id }, data: { status: "PAGADO", paidAt: today() } });
   revalidatePath("/panel/gastos");
+  revalidatePath("/panel/gastos/vencimientos");
 }
 
 export async function deleteExpense(id: string) {
@@ -296,5 +297,6 @@ export async function skipRecurring(id: string) {
   const r = await db.recurringExpense.findUniqueOrThrow({ where: { id } });
   await db.recurringExpense.update({ where: { id }, data: { nextDueDate: addMonths(r.nextDueDate, r.frequencyMonths) } });
   revalidatePath("/panel/gastos");
+  revalidatePath("/panel/gastos/vencimientos");
   revalidatePath("/panel/gastos/recurrentes");
 }
