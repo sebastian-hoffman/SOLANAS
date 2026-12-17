@@ -72,8 +72,20 @@ export function HouseForm({
         {text("wifiPassword", "Wi-Fi (contraseña)")}
         {text("whatsapp", "WhatsApp de contacto", { placeholder: "+598 9…" })}
         <div />
+        {text("mapsUrl", "Link de Google Maps", { type: "url" })}
+        <label className="flex items-center gap-2 self-end pb-2 text-sm text-stone-700">
+          <input
+            type="checkbox"
+            name="publicVisible"
+            defaultChecked={values.publicVisible !== "false" && values.publicVisible !== ""}
+            disabled={readOnly}
+            className="h-4 w-4 accent-teal-700"
+          />
+          Mostrar página pública de la casa
+        </label>
         {area("arrivalInfo", "Cómo llegar / instrucciones de llegada")}
         {area("houseRules", "Reglas de la casa")}
+        {area("areaTips", "Recomendaciones de la zona")}
       </Section>
 
       <Section title="Calendarios externos (iCal)">

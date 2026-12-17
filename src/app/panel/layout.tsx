@@ -10,11 +10,11 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
   const items: NavItem[] = [{ href: "/panel", label: "Inicio" }];
   if (can(user.role, "houses:read")) items.push({ href: "/panel/casas", label: "Casas" });
   if (can(user.role, "expenses:read"))
-    items.push({ href: "/panel/gastos", label: "Gastos", soon: true });
+    items.push({ href: "/panel/gastos", label: "Gastos" });
   if (can(user.role, "calendar:read"))
-    items.push({ href: "/panel/calendario", label: "Calendario", soon: true });
+    items.push({ href: "/panel/calendario", label: "Calendario" });
   if (can(user.role, "dashboard:read"))
-    items.push({ href: "/panel/dashboard", label: "Dashboard", soon: true });
+    items.push({ href: "/panel/dashboard", label: "Dashboard" });
   if (can(user.role, "users:manage"))
     items.push({ href: "/panel/usuarios", label: "Usuarios" });
   items.push({ href: "/panel/cuenta", label: "Mi cuenta" });

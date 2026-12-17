@@ -1,7 +1,20 @@
 # Solanas · Gestión de alquileres
 
-Plataforma para gestionar las casas del complejo Solanas (Uruguay): casas, gastos, reservas,
-portal del huésped y dashboard. Esta es la **etapa 1**: base técnica, login, roles, ABM de casas y usuarios.
+Plataforma para gestionar las casas del complejo Solanas (Uruguay).
+
+## Módulos
+
+- **Casas**: ABM, fotos (la primera es la portada), info para huéspedes, calendarios iCal.
+- **Gastos**: mantenimiento, servicios, impuestos, etc. por casa o comunes; UYU · USD · ARS
+  convertidos a USD con la cotización del día (o una manual). Subida de facturas (foto o PDF) con
+  lectura automática por IA (Claude) y revisión antes de guardar. Gastos recurrentes con aviso de vencimiento.
+- **Calendario**: reservas de Airbnb y Booking importadas por iCal (cada 30 min o con "Sincronizar ahora"),
+  reservas directas y bloqueos, aviso de superposiciones, calendario exportado para que Airbnb/Booking
+  bloqueen lo cargado acá.
+- **Portal del huésped** (`/huesped/<código>`): link privado por reserva con fechas, Wi-Fi, cómo llegar, reglas y WhatsApp.
+- **Página pública de cada casa** (`/casas/<slug>`): fotos, descripción y botón de consulta.
+- **Dashboard**: ocupación, ingresos vs gastos por mes, resultado por casa, gastos por categoría.
+- **Usuarios y roles**.
 
 ## Stack
 
@@ -42,13 +55,11 @@ npm run dev
    - `SESSION_SECRET` = un texto aleatorio de 32+ caracteres
    - `ADMIN_EMAIL`, `ADMIN_PASSWORD` (8+ caracteres), `ADMIN_NAME`
 4. **Settings → Networking → Generate Domain** para tener la URL pública.
+5. **Fotos y facturas:** en el proyecto, **New → Bucket**. En el servicio de la app agregar
+   `S3_ENDPOINT=${{<bucket>.ENDPOINT}}`, `S3_BUCKET=${{<bucket>.BUCKET}}`,
+   `S3_ACCESS_KEY_ID=${{<bucket>.ACCESS_KEY_ID}}`, `S3_SECRET_ACCESS_KEY=${{<bucket>.SECRET_ACCESS_KEY}}`,
+   `S3_REGION=${{<bucket>.REGION}}` (reemplazar `<bucket>` por el nombre del bucket).
+6. **Lectura de facturas:** `ANTHROPIC_API_KEY` con una clave de https://console.anthropic.com.
 
 En cada arranque se aplican las migraciones pendientes y, si no existe, se crea el administrador
 (`npm start`). Configuración en `railway.json`.
-
-## Próximas etapas
-
-1. Gastos por casa (mantenimiento / servicios), UYU · USD · ARS consolidados en USD, carga de facturas con lectura automática (Claude API), gastos recurrentes y vencimientos.
-2. Calendario de reservas: importación iCal de Airbnb y Booking, reservas directas, alertas de superposición.
-3. Portal del huésped y página pública de cada casa.
-4. Dashboard de gestión.
