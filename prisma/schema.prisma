@@ -11,11 +11,11 @@ datasource db {
 }
 
 enum Role {
-  ADMIN        // Administrador: acceso total
-  GASTOS       // Gestión de gastos: carga y revisión de gastos y facturas
-  OPERACIONES  // Calendario, check-in/out, limpieza, mantenimiento (sin finanzas)
-  INVERSOR     // Solo lectura de sus casas
-  HUESPED      // Su reserva y la info de la casa
+  ADMIN // Administrador: acceso total
+  GASTOS // Gestión de gastos: carga y revisión de gastos y facturas
+  OPERACIONES // Calendario, check-in/out, limpieza, mantenimiento (sin finanzas)
+  INVERSOR // Solo lectura de sus casas
+  HUESPED // Su reserva y la info de la casa
 }
 
 enum HouseStatus {
@@ -54,13 +54,17 @@ model House {
   description String?
 
   // Información para huéspedes
-  checkInTime  String? // ej. "15:00"
-  checkOutTime String? // ej. "11:00"
-  wifiName     String?
-  wifiPassword String?
-  houseRules   String?
-  arrivalInfo  String?
-  whatsapp     String?
+  checkInTime   String? // ej. "15:00"
+  checkOutTime  String? // ej. "11:00"
+  wifiName      String?
+  wifiPassword  String?
+  houseRules    String?
+  arrivalInfo   String?
+  whatsapp      String?
+  accessInfo    String? // código de la puerta / caja de llaves: visible solo cerca de la estadía
+  houseManual   String? // cómo usar la casa: parrilla, piscina, agua caliente, basura
+  checkoutInfo  String? // antes de irte: una tarea por línea
+  emergencyInfo String? // emergencias y teléfonos útiles
 
   // Calendarios externos (iCal)
   airbnbIcalUrl  String?
@@ -106,11 +110,11 @@ enum Currency {
 }
 
 enum ExpenseCategory {
-  SERVICIO      // agua, luz, internet, gas, TV…
+  SERVICIO // agua, luz, internet, gas, TV…
   MANTENIMIENTO // arreglos, jardinería, piscina…
   LIMPIEZA
-  IMPUESTO      // contribución, tributos
-  EQUIPAMIENTO  // blancos, vajilla, muebles
+  IMPUESTO // contribución, tributos
+  EQUIPAMIENTO // blancos, vajilla, muebles
   OTRO
 }
 

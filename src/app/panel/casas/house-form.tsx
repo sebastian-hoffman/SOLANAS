@@ -33,9 +33,9 @@ export function HouseForm({
       <Input id={name} name={name} defaultValue={values[name] ?? ""} disabled={readOnly} {...props} />
     </Field>
   );
-  const area = (name: string, label: string) => (
-    <Field label={label} htmlFor={name} error={errors[name]} className="sm:col-span-2">
-      <Textarea id={name} name={name} defaultValue={values[name] ?? ""} disabled={readOnly} />
+  const area = (name: string, label: string, hint?: string, placeholder?: string) => (
+    <Field label={label} htmlFor={name} error={errors[name]} hint={hint} className="sm:col-span-2">
+      <Textarea id={name} name={name} defaultValue={values[name] ?? ""} disabled={readOnly} placeholder={placeholder} />
     </Field>
   );
 
@@ -65,7 +65,11 @@ export function HouseForm({
         {area("description", "Descripción")}
       </Section>
 
-      <Section title="Información para huéspedes">
+      <Section title="Portal del huésped">
+        <p className="text-sm text-stone-600 sm:col-span-2">
+          Lo que ve cada huésped en el link de su reserva. El Wi-Fi y el acceso se muestran solo desde 2 días antes de la
+          llegada hasta la salida.
+        </p>
         {text("checkInTime", "Check-in desde", { placeholder: "15:00" })}
         {text("checkOutTime", "Check-out hasta", { placeholder: "11:00" })}
         {text("wifiName", "Wi-Fi (red)")}
@@ -83,9 +87,23 @@ export function HouseForm({
           />
           Mostrar página pública de la casa
         </label>
-        {area("arrivalInfo", "Cómo llegar / instrucciones de llegada")}
+        {area("arrivalInfo", "Cómo llegar", "Indicaciones para llegar al complejo y a la casa, estacionamiento")}
+        {area(
+          "accessInfo",
+          "Acceso a la casa (privado)",
+          "Código de la puerta o de la caja de llaves. Solo se muestra cerca de la estadía.",
+          "Ej. Caja de llaves junto a la puerta, código 4821",
+        )}
+        {area("houseManual", "Cómo usar la casa", "Parrilla, piscina, agua caliente, aire acondicionado, basura…")}
         {area("houseRules", "Reglas de la casa")}
-        {area("areaTips", "Recomendaciones de la zona")}
+        {area(
+          "checkoutInfo",
+          "Antes de irte",
+          "Una tarea por línea: se muestra como lista para tildar",
+          "Dejar la llave en la caja\nSacar la basura\nApagar el aire",
+        )}
+        {area("emergencyInfo", "Emergencias y teléfonos útiles", undefined, "Emergencias 911 · Policlínica … · Farmacia …")}
+        {area("areaTips", "Recomendaciones de la zona", "Playas, restaurantes, supermercados, paseos")}
       </Section>
 
       <Section title="Calendarios externos (iCal)">

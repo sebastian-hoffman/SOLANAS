@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { houseWhere, requirePermission } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { can } from "@/lib/roles";
-import { toDayString } from "@/lib/dates";
+import { formatDay, toDayString } from "@/lib/dates";
 import { nights, SOURCE_LABELS } from "@/lib/bookings";
 import { Button, ButtonLink, FormMessage, PageHeader } from "@/components/ui";
 import { CopyLink } from "@/components/copy-link";
+import { WelcomeMessage } from "@/components/welcome-message";
 import { BookingForm } from "../../booking-form";
 import { deleteBooking, saveBooking } from "../../actions";
 
@@ -39,8 +40,15 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
         </div>
       )}
       {b.source !== "BLOQUEO" && canWrite && (
-        <div className="mb-6 rounded-lg border border-teal-200 bg-teal-50 p-4">
-          <CopyLink path={`/huesped/${b.accessCode}`} label="Link del portal del huésped (mandalo por WhatsApp o Airbnb)" />
+        <div className="mb-6 grid gap-4 rounded-lg border border-teal-200 bg-teal-50 p-4 lg:grid-cols-2">
+          <CopyLink path={`/huesped/${b.accessCode}`} label="Link del portal del huésped" />
+          <WelcomeMessage
+            path={`/huesped/${b.accessCode}`}
+            guestName={b.guestName}
+            houseName={b.house.name}
+            checkIn={formatDay(b.checkIn, { weekday: "long", day: "numeric", month: "long", year: undefined })}
+            whatsapp={b.house.whatsapp}
+          />
         </div>
       )}
       <BookingForm
