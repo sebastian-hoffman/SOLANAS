@@ -59,6 +59,9 @@ const houseSchema = z.object({
   whatsapp: optionalText,
   airbnbIcalUrl: optionalUrl,
   bookingIcalUrl: optionalUrl,
+  mapsUrl: optionalUrl,
+  areaTips: optionalText,
+  publicVisible: z.string().transform((v) => v === "on"),
   notes: optionalText,
 });
 
